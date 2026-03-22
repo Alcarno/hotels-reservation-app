@@ -1,43 +1,90 @@
-import { STATUSES } from "../constants";
+import { STATUSES, BILLING_ENTITIES, HOTELS } from "../constants";
 import type { ReservationStatus } from "../types";
 
-interface FilterBarProps {
-  statusFilter: ReservationStatus | "";
-  onStatusFilterChange: (status: ReservationStatus | "") => void;
+export interface Filters {
+  status: ReservationStatus | "";
   searchText: string;
-  onSearchTextChange: (text: string) => void;
+  billingEntity: string;
+  hotel: string;
+  dateFrom: string;
+  dateTo: string;
 }
 
-export function FilterBar({
-  statusFilter,
-  onStatusFilterChange,
-  searchText,
-  onSearchTextChange,
-}: FilterBarProps) {
+interface FilterBarProps {
+  filters: Filters;
+  onChange: (filters: Filters) => void;
+}
+
+export function FilterBar({ filters, onChange }: FilterBarProps) {
+  function set<K extends keyof Filters>(key: K, value: Filters[K]) {
+    onChange({ ...filters, [key]: value });
+  }
+
   return (
     <div className="filter-bar">
       <label>
         Stav:
         <select
-          value={statusFilter}
-          onChange={(e) =>
-            onStatusFilterChange(e.target.value as ReservationStatus | "")
-          }
+          value={filters.status}
+          onChange={(e) => set("status", e.target.value as ReservationStatus | "")}
         >
           <option value="">Vše</option>
           {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
+            <option key={s} value={s}>{s}</option>
           ))}
         </select>
       </label>
+
       <label>
-        Hledat:
+        Subjekt:
+        <select
+          value={filters.billingEntity}
+          onChange={(e) => set("billingEntity", e.target.value)}
+        >
+          <option value="">Vše</option>
+          {BILLING_ENTITIES.map((e) => (
+            <option key={e} value={e}>{e}</option>
+          ))}
+        </select>
+      </label>
+
+      <label>
+        Hotel:
+        <select
+          value={filters.hotel}
+          onChange={(e) => set("hotel", e.target.value)}
+        >
+          <option value="">Vše</option>
+          {HOTELS.map((h) => (
+            <option key={h} value={h}>{h}</option>
+          ))}
+        </select>
+      </label>
+
+      <label>
+        Od:
+        <input
+          type="date"
+          value={filters.dateFrom}
+          onChange={(e) => set("dateFrom", e.target.value)}
+        />
+      </label>
+
+      <label>
+        Do:
+        <input
+          type="date"
+          value={filters.dateTo}
+          onChange={(e) => set("dateTo", e.target.value)}
+        />
+      </label>
+
+      <label>
+        Host:
         <input
           type="text"
-          value={searchText}
-          onChange={(e) => onSearchTextChange(e.target.value)}
+          value={filters.searchText}
+          onChange={(e) => set("searchText", e.target.value)}
           placeholder="Jméno hosta…"
         />
       </label>

@@ -2,12 +2,21 @@ import { useState, useCallback } from "react";
 import type { ReservationStatus } from "../types";
 import { getReservations, updateReservation } from "../storage";
 import { FilterBar } from "../components/FilterBar";
+import type { Filters } from "../components/FilterBar";
 import { ReservationTable } from "../components/ReservationTable";
 import { exportToExcel } from "../exportExcel";
 
+const defaultFilters: Filters = {
+  status: "",
+  searchText: "",
+  billingEntity: "",
+  hotel: "",
+  dateFrom: "",
+  dateTo: "",
+};
+
 export function ReceptionPage() {
-  const [statusFilter, setStatusFilter] = useState<ReservationStatus | "">("");
-  const [searchText, setSearchText] = useState("");
+  const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [revision, setRevision] = useState(0);
 
   const allReservations = getReservations().sort(
@@ -15,10 +24,14 @@ export function ReceptionPage() {
   );
 
   const filtered = allReservations.filter((r) => {
-    if (statusFilter && r.status !== statusFilter) return false;
+    if (filters.status && r.status !== filters.status) return false;
+    if (filters.billingEntity && r.billingEntity !== filters.billingEntity) return false;
+    if (filters.hotel && r.preferredHotel !== filters.hotel) return false;
+    if (filters.dateFrom && r.arrivalDate < filters.dateFrom) return false;
+    if (filters.dateTo && r.departureDate > filters.dateTo) return false;
     if (
-      searchText &&
-      !r.guestName.toLowerCase().includes(searchText.toLowerCase())
+      filters.searchText &&
+      !r.guestName.toLowerCase().includes(filters.searchText.toLowerCase())
     )
       return false;
     return true;
@@ -39,12 +52,7 @@ export function ReceptionPage() {
     <main className="page">
       <h2>Přehled rezervací</h2>
       <div className="toolbar">
-        <FilterBar
-          statusFilter={statusFilter}
-          onStatusFilterChange={setStatusFilter}
-          searchText={searchText}
-          onSearchTextChange={setSearchText}
-        />
+        <FilterBar filters={filters} onChange={setFilters} />
         <button
           className="btn-export"
           onClick={() => exportToExcel(filtered)}
