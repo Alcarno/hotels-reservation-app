@@ -3,6 +3,7 @@ import type { ReservationStatus } from "../types";
 import { getReservations, updateReservation } from "../storage";
 import { FilterBar } from "../components/FilterBar";
 import { ReservationTable } from "../components/ReservationTable";
+import { exportToExcel } from "../exportExcel";
 
 export function ReceptionPage() {
   const [statusFilter, setStatusFilter] = useState<ReservationStatus | "">("");
@@ -37,12 +38,21 @@ export function ReceptionPage() {
   return (
     <main className="page">
       <h2>Přehled rezervací</h2>
-      <FilterBar
-        statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
-        searchText={searchText}
-        onSearchTextChange={setSearchText}
-      />
+      <div className="toolbar">
+        <FilterBar
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          searchText={searchText}
+          onSearchTextChange={setSearchText}
+        />
+        <button
+          className="btn-export"
+          onClick={() => exportToExcel(filtered)}
+          disabled={filtered.length === 0}
+        >
+          Export do Excelu
+        </button>
+      </div>
       <ReservationTable
         reservations={filtered}
         onStatusChange={handleStatusChange}
